@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": [
+    "@hookform/resolvers",
+    "@radix-ui/react-label",
+    "@radix-ui/react-separator",
+    "@radix-ui/react-slot",
+    "axios",
+    "class-variance-authority",
+    "clsx",
+    "lucide-react",
+    "react-hook-form",
+    "tailwind-merge",
+    "zustand"
+  ],
+  "ignoreFiles": ["src/shared/api/client.ts", "src/shared/lib/utils.ts", "src/shared/ui/**"],
+  "ignoreIssues": {
+    "src/shared/ui/**": ["exports", "types"]
+  }
+}
