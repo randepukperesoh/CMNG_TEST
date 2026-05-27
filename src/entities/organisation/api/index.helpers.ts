@@ -15,15 +15,18 @@ const ORGANISATION_API_PATHS = {
   nameSearch: "/api/v1/organizations/search",
 } as const;
 
-export async function getOrganisationById(organisationId: number) {
-  const organisation = await apiRequest<Organisation>({
+export function getOrganisationById(organisationId: number) {
+  return apiRequest<Organisation>({
     method: "GET",
     params: {
       organization_id: organisationId,
     },
     url: ORGANISATION_API_PATHS.byId,
   });
+}
 
+export async function getOrganisationsById(organisationId: number) {
+  const organisation = await getOrganisationById(organisationId);
   return [organisation];
 }
 

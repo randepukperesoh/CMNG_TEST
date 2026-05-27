@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Building2, MapPin, Phone, Tags } from "lucide-react";
 
 import type { Organisation } from "@/entities/organisation/model/types";
 import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 
 import { OrganisationField } from "./organisation-field";
@@ -14,6 +16,7 @@ const CARD_LABELS = {
   noAddress: "Адрес не указан",
   noPhones: "Контакты не указаны",
   phones: "Контакты",
+  more: "Подробнее",
 } as const;
 
 type OrganisationCardProps = {
@@ -21,12 +24,16 @@ type OrganisationCardProps = {
 };
 
 export const OrganisationCard = ({ organisation }: OrganisationCardProps) => {
-  const { activities, building, name, phones } = organisation;
+  const { activities, building, id, name, phones } = organisation;
 
   return (
     <Card className="hover:border-primary/40 w-full transition-colors">
       <CardHeader>
-        <CardTitle>{name}</CardTitle>
+        <CardTitle>
+          <Link className="hover:text-primary transition-colors" href={`/organisations/${id}`}>
+            {name}
+          </Link>
+        </CardTitle>
         <CardDescription className="flex items-center gap-2">
           <Building2 aria-hidden="true" className="size-4" />
           {CARD_LABELS.organisation}
@@ -82,6 +89,12 @@ export const OrganisationCard = ({ organisation }: OrganisationCardProps) => {
             <span className="text-muted-foreground">{CARD_LABELS.noActivities}</span>
           )}
         </OrganisationField>
+
+        <div className="flex justify-end">
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/organisations/${id}`}>{CARD_LABELS.more}</Link>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

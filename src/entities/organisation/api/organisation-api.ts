@@ -1,6 +1,6 @@
 import type { OrganisationFilters } from "../model/filters";
 import {
-  getOrganisationById,
+  getOrganisationsById,
   getOrganisationsByActivityId,
   getOrganisationsByArea,
   getOrganisationsByBuilding,
@@ -10,7 +10,7 @@ import {
 
 export async function getOrganisations(filters: OrganisationFilters) {
   if (filters.organisationId !== undefined) {
-    return getOrganisationById(filters.organisationId);
+    return getOrganisationsById(filters.organisationId);
   }
 
   if (filters.buildingId !== undefined) {
