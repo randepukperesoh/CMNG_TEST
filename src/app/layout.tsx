@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { env } from "@/shared/config/env";
+import { AppHeader } from "@/widgets/app-header";
 
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -26,8 +28,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <body>
-        <Providers>{children}</Providers>
+      <body className="h-full">
+        <Providers>
+          <div className="min-h-screen">
+            <AppHeader />
+            {children}
+          </div>
+        </Providers>
       </body>
     </html>
   );

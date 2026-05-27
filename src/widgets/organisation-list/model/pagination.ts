@@ -1,0 +1,1 @@
+export const ORGANISATION_LIST_PAGE_SIZE = 6;

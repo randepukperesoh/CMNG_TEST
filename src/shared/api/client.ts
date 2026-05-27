@@ -1,15 +1,8 @@
 import axios, { isAxiosError, type AxiosRequestConfig } from "axios";
 
-import { env } from "@/shared/config/env";
+import { getApiRequestConfig, getBrowserApiConfig } from "./index.helpers";
 
-export const apiClient = axios.create({
-  baseURL: env.NEXT_PUBLIC_API_URL,
-  headers: {
-    Accept: "application/json",
-    "Content-Type": "application/json",
-  },
-  timeout: 30_000,
-});
+const apiClient = axios.create(getBrowserApiConfig());
 
 apiClient.interceptors.response.use(
   (response) => response,
@@ -23,7 +16,7 @@ apiClient.interceptors.response.use(
 );
 
 export async function apiRequest<TResponse>(config: AxiosRequestConfig) {
-  const { data } = await apiClient.request<TResponse>(config);
+  const { data } = await apiClient.request<TResponse>(await getApiRequestConfig(config));
 
   return data;
 }

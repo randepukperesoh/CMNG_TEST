@@ -14,10 +14,12 @@ pnpm quality
 
 ```bash
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_API_URL=/api/backend
+API_URL=http://localhost:8000
+API_KEY=1
 ```
 
-`NEXT_PUBLIC_API_URL` используется axios-клиентом из `src/shared/api/client.ts`. Swagger бекенда доступен на `http://localhost:8000/docs#/`.
+`NEXT_PUBLIC_API_URL` ведет axios-клиент на Next proxy. `API_URL` и `API_KEY` используются proxy-route, который ходит в бекенд и подставляет `X-API-Key`. Swagger бекенда доступен на `http://localhost:8000/docs#/`.
 
 ## Скрипты
 

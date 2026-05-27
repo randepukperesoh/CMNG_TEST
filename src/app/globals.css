@@ -103,3 +103,32 @@
     font: inherit;
   }
 }
+
+@layer components {
+  .organisation-map-marker {
+    background: transparent;
+    border: 0;
+  }
+
+  .organisation-map-marker span {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--background);
+    border-radius: 9999px;
+    background: var(--primary);
+    box-shadow: 0 10px 24px oklch(0 0 0 / 20%);
+  }
+
+  .leaflet-container {
+    font: inherit;
+    color: var(--foreground);
+    background: var(--muted);
+  }
+
+  .leaflet-popup-content-wrapper,
+  .leaflet-popup-tip {
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+}
