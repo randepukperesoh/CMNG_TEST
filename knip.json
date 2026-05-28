@@ -1,7 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreDependencies": ["@hookform/resolvers", "react-hook-form", "zustand"],
-  "ignoreFiles": ["src/shared/ui/form.tsx"],
+  "ignoreDependencies": ["zustand"],
   "ignoreIssues": {
     "src/shared/ui/**": ["exports", "types"]
   }

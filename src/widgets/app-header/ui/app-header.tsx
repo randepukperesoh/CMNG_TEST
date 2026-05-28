@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home } from "lucide-react";
+import { Home, PlusCircle } from "lucide-react";
 
+import { OrganisationEditorDialog } from "@/features/organisation-editor";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
 const NAVIGATION_ITEMS = [
@@ -43,6 +45,15 @@ export function AppHeader() {
             );
           })}
         </nav>
+
+        <OrganisationEditorDialog mode="create">
+          {({ open }) => (
+            <Button onClick={open} type="button" variant="outline">
+              <PlusCircle aria-hidden="true" className="size-4" />
+              Создать
+            </Button>
+          )}
+        </OrganisationEditorDialog>
 
         <ThemeToggle />
       </div>

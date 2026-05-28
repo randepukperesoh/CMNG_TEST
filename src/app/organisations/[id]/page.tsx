@@ -16,7 +16,7 @@ type OrganisationDetailsRouteProps = {
 function parseOrganisationId(id: string) {
   const organisationId = Number(id);
 
-  return Number.isInteger(organisationId) && organisationId > 0 ? organisationId : undefined;
+  return Number.isInteger(organisationId) && organisationId !== 0 ? organisationId : undefined;
 }
 
 export default async function OrganisationDetailsRoute({ params }: OrganisationDetailsRouteProps) {
@@ -29,18 +29,20 @@ export default async function OrganisationDetailsRoute({ params }: OrganisationD
 
   const queryClient = new QueryClient();
 
-  try {
-    const organisation = await queryClient.fetchQuery(organisationQueries.detail(organisationId));
+  if (organisationId > 0) {
+    try {
+      const organisation = await queryClient.fetchQuery(organisationQueries.detail(organisationId));
 
-    if (!organisation) {
-      notFound();
-    }
-  } catch (error) {
-    if (isAxiosError(error) && error.response?.status === 404) {
-      notFound();
-    }
+      if (!organisation) {
+        notFound();
+      }
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 404) {
+        notFound();
+      }
 
-    throw error;
+      throw error;
+    }
   }
 
   return (

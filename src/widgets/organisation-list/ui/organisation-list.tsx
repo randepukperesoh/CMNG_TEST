@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { organisationQueries, type OrganisationFiltersType } from "@/entities/organisation";
+import { useOrganisationsWithLocalDrafts } from "@/features/organisation-editor";
 import { getPaginationState } from "@/shared/lib/pagination";
 import { Card, CardContent } from "@/shared/ui/card";
 
@@ -59,14 +60,18 @@ function getOrganisationListStatus({
 
 export const OrganisationList = ({ filters, page }: OrganisationListProps) => {
   const { data = [], isError, isLoading } = useQuery(organisationQueries.list(filters));
+  const dataWithDrafts = useOrganisationsWithLocalDrafts({
+    filters,
+    organisations: isError ? [] : data,
+  });
   const pagination = getPaginationState({
-    itemCount: data.length,
+    itemCount: dataWithDrafts.length,
     page,
     pageSize: ORGANISATION_LIST_PAGE_SIZE,
   });
-  const organisations = data.slice(pagination.startIndex, pagination.endIndex);
+  const organisations = dataWithDrafts.slice(pagination.startIndex, pagination.endIndex);
   const status = getOrganisationListStatus({
-    isEmpty: data.length === 0,
+    isEmpty: dataWithDrafts.length === 0,
     isError,
     isLoading,
   });

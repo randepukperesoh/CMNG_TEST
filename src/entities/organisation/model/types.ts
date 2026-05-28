@@ -1,9 +1,9 @@
-type Activity = {
+export type Activity = {
   id: number;
   name: string;
 };
 
-type Building = {
+export type Building = {
   address: string;
   id: number;
   latitude: number;
@@ -16,7 +16,7 @@ type OrganisationPhone = {
 
 export type Organisation = {
   activities: Activity[];
-  building?: Building;
+  building?: Building | undefined;
   id: number;
   name: string;
   phones: OrganisationPhone[];

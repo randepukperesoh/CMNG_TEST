@@ -31,7 +31,7 @@ export function OrganisationLocationMapClient({
   }
 
   return (
-    <div className="bg-muted h-[360px] w-full overflow-hidden rounded-lg border lg:h-[480px] xl:h-[560px]">
+    <div className="bg-muted relative z-0 h-[360px] w-full overflow-hidden rounded-lg border lg:h-[480px] xl:h-[560px]">
       <MapContainer
         center={marker.position}
         className="h-full w-full"

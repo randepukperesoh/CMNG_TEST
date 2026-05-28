@@ -5,6 +5,7 @@ import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import { useQuery } from "@tanstack/react-query";
 
 import { organisationQueries, type OrganisationFiltersType } from "@/entities/organisation";
+import { useOrganisationsWithLocalDrafts } from "@/features/organisation-editor";
 
 import { getOrganisationMapMarkers } from "../model/markers";
 import {
@@ -21,7 +22,11 @@ type OrganisationMapClientProps = {
 
 export const OrganisationMapClient = ({ filters }: OrganisationMapClientProps) => {
   const { data = [], isError, isFetching } = useQuery(organisationQueries.list(filters));
-  const markers = useMemo(() => getOrganisationMapMarkers(data), [data]);
+  const dataWithDrafts = useOrganisationsWithLocalDrafts({
+    filters,
+    organisations: isError ? [] : data,
+  });
+  const markers = useMemo(() => getOrganisationMapMarkers(dataWithDrafts), [dataWithDrafts]);
   const visibleMarkers = useMemo(() => (isError ? [] : markers), [isError, markers]);
   const positions = useMemo(
     () => visibleMarkers.map((marker) => marker.position),
@@ -29,7 +34,7 @@ export const OrganisationMapClient = ({ filters }: OrganisationMapClientProps) =
   );
 
   return (
-    <div className="bg-muted relative h-[480px] w-full overflow-hidden rounded-lg border lg:h-full lg:min-h-[calc(100vh-14rem)]">
+    <div className="bg-muted relative z-0 h-[480px] w-full overflow-hidden rounded-lg border lg:h-full lg:min-h-[calc(100vh-14rem)]">
       <MapContainer
         center={DEFAULT_MAP_CENTER}
         className="h-full w-full"

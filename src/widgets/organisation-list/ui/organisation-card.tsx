@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
-import { Building2, MapPin, Phone, Tags } from "lucide-react";
+import { Building2, Edit, MapPin, Phone, Tags } from "lucide-react";
 
 import type { Organisation } from "@/entities/organisation/model/types";
+import { OrganisationEditorDialog } from "@/features/organisation-editor";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -11,12 +14,13 @@ import { OrganisationField } from "./organisation-field";
 const CARD_LABELS = {
   activities: "Активности",
   address: "Адрес",
-  organisation: "Организация",
+  edit: "Редактировать",
+  more: "Подробнее",
   noActivities: "Активности не указаны",
   noAddress: "Адрес не указан",
   noPhones: "Контакты не указаны",
+  organisation: "Организация",
   phones: "Контакты",
-  more: "Подробнее",
 } as const;
 
 type OrganisationCardProps = {
@@ -90,7 +94,15 @@ export const OrganisationCard = ({ organisation }: OrganisationCardProps) => {
           )}
         </OrganisationField>
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          <OrganisationEditorDialog mode="edit" organisation={organisation}>
+            {({ open }) => (
+              <Button onClick={open} size="sm" type="button" variant="outline">
+                <Edit aria-hidden="true" className="size-4" />
+                {CARD_LABELS.edit}
+              </Button>
+            )}
+          </OrganisationEditorDialog>
           <Button asChild size="sm" variant="outline">
             <Link href={`/organisations/${id}`}>{CARD_LABELS.more}</Link>
           </Button>

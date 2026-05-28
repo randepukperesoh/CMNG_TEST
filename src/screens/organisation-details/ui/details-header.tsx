@@ -1,8 +1,8 @@
-import { Building2, Edit } from "lucide-react";
+import { Building2 } from "lucide-react";
 
 import type { Organisation } from "@/entities/organisation/model/types";
-import { Button } from "@/shared/ui/button";
 
+import { DetailsEditAction } from "./details-edit-action";
 import { DETAILS_LABELS } from "./details-labels";
 
 type DetailsHeaderProps = {
@@ -20,10 +20,7 @@ export function DetailsHeader({ organisation }: DetailsHeaderProps) {
         <h1 className="text-2xl font-semibold">{organisation.name}</h1>
       </div>
 
-      <Button disabled type="button" variant="outline">
-        <Edit aria-hidden="true" className="size-4" />
-        {DETAILS_LABELS.edit}
-      </Button>
+      <DetailsEditAction organisation={organisation} />
     </div>
   );
 }

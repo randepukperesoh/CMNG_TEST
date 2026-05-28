@@ -16,4 +16,9 @@ export const organisationQueries = {
       queryFn: () => getOrganisations(filters),
       queryKey: [...organisationQueries.all, "list", filters] as const,
     }),
+  references: () =>
+    queryOptions({
+      queryFn: () => getOrganisations({}),
+      queryKey: [...organisationQueries.all, "references"] as const,
+    }),
 };
