@@ -1,14 +1,7 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { Organisation } from "@/entities/organisation/model/types";
 
@@ -31,76 +24,47 @@ type SaveOrganisationDraftArgs = {
   values: OrganisationEditorFormValues;
 };
 
-type OrganisationEditorStore = {
+type OrganisationEditorStoreState = {
   drafts: OrganisationEditorDraft[];
   saveDraft: (args: SaveOrganisationDraftArgs) => OrganisationEditorDraft;
 };
 
 const LOCAL_DRAFTS_STORAGE_KEY = "front-test:organisation-editor-drafts";
 
-const OrganisationEditorStoreContext = createContext<OrganisationEditorStore | null>(null);
+export const useOrganisationEditorStore = create<OrganisationEditorStoreState>()(
+  persist(
+    (set, get) => ({
+      drafts: [],
+      saveDraft: ({ mode, organisation, references, values }) => {
+        const draft: OrganisationEditorDraft = {
+          id: organisation?.id ?? getNextLocalOrganisationId(get().drafts),
+          mode,
+          references,
+          source: organisation,
+          updatedAt: Date.now(),
+          values,
+        };
 
-export function OrganisationEditorProvider({ children }: { children: ReactNode }) {
-  const [drafts, setDrafts] = useState<OrganisationEditorDraft[]>([]);
-  const [isHydrated, setIsHydrated] = useState(false);
+        set((state) => ({
+          drafts: upsertDraft(state.drafts, draft),
+        }));
 
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      setDrafts(readStoredDrafts());
-      setIsHydrated(true);
-    }, 0);
-
-    return () => window.clearTimeout(timeoutId);
-  }, []);
-
-  useEffect(() => {
-    if (isHydrated) {
-      window.localStorage.setItem(LOCAL_DRAFTS_STORAGE_KEY, JSON.stringify(drafts));
-    }
-  }, [drafts, isHydrated]);
-
-  const saveDraft = useCallback(
-    ({ mode, organisation, references, values }: SaveOrganisationDraftArgs) => {
-      const draft: OrganisationEditorDraft = {
-        id: organisation?.id ?? getNextLocalOrganisationId(drafts),
-        mode,
-        references,
-        source: organisation,
-        updatedAt: Date.now(),
-        values,
-      };
-
-      setDrafts((currentDrafts) => upsertDraft(currentDrafts, draft));
-
-      return draft;
-    },
-    [drafts],
-  );
-
-  const value = useMemo(
-    () => ({
-      drafts,
-      saveDraft,
+        return draft;
+      },
     }),
-    [drafts, saveDraft],
-  );
-
-  return (
-    <OrganisationEditorStoreContext.Provider value={value}>
-      {children}
-    </OrganisationEditorStoreContext.Provider>
-  );
-}
-
-export function useOrganisationEditorStore() {
-  const store = useContext(OrganisationEditorStoreContext);
-
-  if (!store) {
-    throw new Error("useOrganisationEditorStore must be used inside OrganisationEditorProvider");
-  }
-
-  return store;
-}
+    {
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        drafts: getStoredDrafts(persistedState),
+      }),
+      name: LOCAL_DRAFTS_STORAGE_KEY,
+      partialize: (state) => ({
+        drafts: state.drafts,
+      }),
+      storage: createJSONStorage(() => window.localStorage),
+    },
+  ),
+);
 
 export function isLocalOrganisationId(organisationId: number) {
   return organisationId < 0;
@@ -125,19 +89,22 @@ function getNextLocalOrganisationId(drafts: OrganisationEditorDraft[]) {
   return minId - 1;
 }
 
-function readStoredDrafts(): OrganisationEditorDraft[] {
-  try {
-    const rawDrafts = window.localStorage.getItem(LOCAL_DRAFTS_STORAGE_KEY);
-    const drafts = rawDrafts ? JSON.parse(rawDrafts) : [];
-
-    return Array.isArray(drafts)
-      ? drafts.flatMap((draft) => {
-          const result = organisationEditorDraftSchema.safeParse(draft);
-
-          return result.success ? [result.data] : [];
-        })
-      : [];
-  } catch {
+function getStoredDrafts(persistedState: unknown): OrganisationEditorDraft[] {
+  if (!persistedState || typeof persistedState !== "object") {
     return [];
   }
+
+  const { drafts } = persistedState as {
+    drafts?: unknown;
+  };
+
+  if (!Array.isArray(drafts)) {
+    return [];
+  }
+
+  return drafts.flatMap((draft) => {
+    const result = organisationEditorDraftSchema.safeParse(draft);
+
+    return result.success ? [result.data] : [];
+  });
 }

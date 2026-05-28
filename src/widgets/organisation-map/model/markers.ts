@@ -7,7 +7,9 @@ function isValidCoordinate(value: number) {
 }
 
 export function getOrganisationMapMarkers(organisations: Organisation[]): OrganisationMapMarker[] {
-  return organisations.flatMap((organisation) => {
+  const markersByBuildingId = new Map<number, OrganisationMapMarker>();
+
+  for (const organisation of organisations) {
     const { building } = organisation;
 
     if (
@@ -15,14 +17,31 @@ export function getOrganisationMapMarkers(organisations: Organisation[]): Organi
       !isValidCoordinate(building.latitude) ||
       !isValidCoordinate(building.longitude)
     ) {
-      return [];
+      continue;
     }
 
-    return {
+    const marker = markersByBuildingId.get(building.id);
+
+    if (marker) {
+      marker.organisations.push({
+        id: organisation.id,
+        name: organisation.name,
+      });
+      continue;
+    }
+
+    markersByBuildingId.set(building.id, {
       address: building.address,
-      id: organisation.id,
-      name: organisation.name,
+      id: building.id,
+      organisations: [
+        {
+          id: organisation.id,
+          name: organisation.name,
+        },
+      ],
       position: [building.latitude, building.longitude],
-    };
-  });
+    });
+  }
+
+  return [...markersByBuildingId.values()];
 }

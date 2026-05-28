@@ -7,6 +7,12 @@ import { FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
 import type { EditorOption } from "../model/options";
 import type { OrganisationEditorFormValues } from "../model/schema";
 
+const ACTIVITY_LEVEL_PADDING = {
+  1: "pl-0",
+  2: "pl-5",
+  3: "pl-10",
+} as const;
+
 type ActivityTreeFieldProps = {
   control: Control<OrganisationEditorFormValues>;
   copy: {
@@ -36,9 +42,13 @@ export function ActivityTreeField({ control, copy, options }: ActivityTreeFieldP
               <div className="border-border ml-4 grid gap-3 border-l pl-5">
                 {options.map((option) => {
                   const checked = field.value.includes(option.value);
+                  const level = getActivityOptionLevel(option.level);
 
                   return (
-                    <label className="relative flex items-center gap-3 text-sm" key={option.value}>
+                    <label
+                      className={`relative flex items-center gap-3 text-sm ${ACTIVITY_LEVEL_PADDING[level]}`}
+                      key={option.value}
+                    >
                       <span className="bg-border absolute top-1/2 -left-5 h-px w-4" />
                       <Checkbox
                         checked={checked}
@@ -63,4 +73,12 @@ export function ActivityTreeField({ control, copy, options }: ActivityTreeFieldP
       )}
     />
   );
+}
+
+function getActivityOptionLevel(level: number | undefined): keyof typeof ACTIVITY_LEVEL_PADDING {
+  if (level === 2 || level === 3) {
+    return level;
+  }
+
+  return 1;
 }

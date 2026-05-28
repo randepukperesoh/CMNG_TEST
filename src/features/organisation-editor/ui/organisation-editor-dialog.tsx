@@ -52,8 +52,9 @@ export function OrganisationEditorDialog({
     enabled: open,
   });
   const references = getOrganisationEditorReferences({
-    organisations: referencesQuery.data ?? [],
+    organisations: [],
     organisation,
+    references: referencesQuery.data,
   });
 
   const handleSave = (values: OrganisationEditorFormValues) => {
@@ -67,7 +68,9 @@ export function OrganisationEditorDialog({
       values,
     });
     setOpen(false);
-    router.push("/");
+    if (mode === "create") {
+      router.push("/");
+    }
   };
 
   return (

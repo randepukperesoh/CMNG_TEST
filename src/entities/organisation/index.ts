@@ -8,3 +8,10 @@ export {
   type OrganisationFiltersType,
   type OrganisationSearchParams,
 } from "./model/filters";
+export {
+  flattenActivityTree,
+  getActivityTree,
+  getOrganisationReferences,
+  type ActivityTreeNode,
+  type OrganisationReferences,
+} from "./model/references";

@@ -7,14 +7,9 @@ import {
 } from "@/entities/organisation";
 import { PAGINATION_PAGE_PARAM } from "@/shared/config/search-params";
 
-import {
-  ALL_FILTER_VALUE,
-  FILTERS_CONFIG,
-  isOrganisationFilterMode,
-  type OrganisationFilterMode,
-} from "./config";
+import { ALL_FILTER_VALUE, FILTERS_CONFIG } from "./config";
 
-type ActiveFilterMode = Exclude<OrganisationFilterMode, typeof ALL_FILTER_VALUE>;
+type ActiveFilterMode = "activity" | "building" | "name";
 
 type GetUpdatedFiltersUrlArgs = {
   pathname: string | null;
@@ -65,48 +60,26 @@ export function clearAllFilters(params: URLSearchParams) {
   params.delete(ORGANISATION_FILTER_MODE_PARAM);
 }
 
-export function activateMode(params: URLSearchParams, mode: OrganisationFilterMode) {
-  if (mode === ALL_FILTER_VALUE) {
-    clearAllFilters(params);
-    return;
-  }
-
+function activateMode(params: URLSearchParams, mode: ActiveFilterMode) {
   params.set(ORGANISATION_FILTER_MODE_PARAM, mode);
   deleteParams(params, paramsToClearByMode[mode]);
 }
 
-export function getFilterModeValue(value: string) {
-  return isOrganisationFilterMode(value) ? value : ALL_FILTER_VALUE;
-}
-
-export function applySearchFilter(
-  params: URLSearchParams,
-  value: string,
-  currentMode: OrganisationFilterMode,
-) {
-  const mode = currentMode === "activity" ? "activity" : "name";
-  const activeParams =
-    mode === "activity"
-      ? ORGANISATION_FILTER_PARAM_GROUPS.activity
-      : ORGANISATION_FILTER_PARAM_GROUPS.name;
-  const paramName = mode === "activity" ? "activityName" : "name";
-
-  activateMode(params, mode);
-  deleteParams(params, activeParams);
-  setTextParam(params, paramName, value);
+export function applySearchFilter(params: URLSearchParams, value: string) {
+  activateMode(params, "name");
+  deleteParams(params, ORGANISATION_FILTER_PARAM_GROUPS.name);
+  setTextParam(params, "name", value);
 }
 
 export function applyActivityFilter(params: URLSearchParams, value: string) {
-  const option = FILTERS_CONFIG.selects.activity.options.find((item) => item.value === value);
-
-  if (!option || option.value === ALL_FILTER_VALUE) {
+  if (value === ALL_FILTER_VALUE) {
     clearAllFilters(params);
     return;
   }
 
   activateMode(params, "activity");
   deleteParams(params, ORGANISATION_FILTER_PARAM_GROUPS.activity);
-  setTextParam(params, "activityName", option.queryValue ?? option.label);
+  setTextParam(params, "activityId", value);
 }
 
 export function applyBuildingFilter(params: URLSearchParams, value: string) {
@@ -141,13 +114,7 @@ export function getOrganisationFilterValues({
   searchParamsString,
 }: OrganisationFilterValuesArgs) {
   const params = new URLSearchParams(searchParamsString);
-  const mode = getMode(params, filters);
   const name = readParam(params, ORGANISATION_FILTER_PARAM_KEYS.name, filters.name);
-  const activityName = readParam(
-    params,
-    ORGANISATION_FILTER_PARAM_KEYS.activityName,
-    filters.activityName,
-  );
   const buildingId = readParam(
     params,
     ORGANISATION_FILTER_PARAM_KEYS.buildingId,
@@ -156,13 +123,9 @@ export function getOrganisationFilterValues({
 
   return {
     activity: getActivitySelectValue(params, filters),
-    building: getConfiguredValue(buildingId, FILTERS_CONFIG.selects.building.options),
-    mode,
-    search: mode === "activity" ? activityName : name,
-    searchPlaceholder:
-      mode === "activity"
-        ? FILTERS_CONFIG.input.placeholders.activity
-        : FILTERS_CONFIG.input.placeholders.default,
+    building: buildingId || ALL_FILTER_VALUE,
+    search: name,
+    searchPlaceholder: FILTERS_CONFIG.input.placeholder,
   };
 }
 
@@ -178,46 +141,9 @@ function readParam(params: URLSearchParams, keys: readonly string[], fallback?: 
   return fallback === undefined ? "" : String(fallback);
 }
 
-function inferMode(filters: OrganisationFiltersType): OrganisationFilterMode {
-  if (filters.buildingId !== undefined) {
-    return "building";
-  }
-
-  if (filters.activityId !== undefined || filters.activityName) {
-    return "activity";
-  }
-
-  if (filters.name) {
-    return "name";
-  }
-
-  return ALL_FILTER_VALUE;
-}
-
-function getMode(params: URLSearchParams, filters: OrganisationFiltersType) {
-  const mode = params.get(ORGANISATION_FILTER_MODE_PARAM);
-
-  return isOrganisationFilterMode(mode) ? mode : inferMode(filters);
-}
-
-function getConfiguredValue(
-  value: string,
-  options: readonly {
-    value: string;
-  }[],
-) {
-  return options.some((option) => option.value === value) ? value : ALL_FILTER_VALUE;
-}
-
 function getActivitySelectValue(params: URLSearchParams, filters: OrganisationFiltersType) {
-  const activityName = readParam(
-    params,
-    ORGANISATION_FILTER_PARAM_KEYS.activityName,
-    filters.activityName,
+  return (
+    readParam(params, ORGANISATION_FILTER_PARAM_KEYS.activityId, filters.activityId) ||
+    ALL_FILTER_VALUE
   );
-  const option = FILTERS_CONFIG.selects.activity.options.find(
-    (item) => item.queryValue === activityName || item.value === activityName,
-  );
-
-  return option?.value ?? ALL_FILTER_VALUE;
 }

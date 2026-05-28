@@ -2,7 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 
-import type { OrganisationFiltersType } from "@/entities/organisation";
+import { type OrganisationFiltersType } from "@/entities/organisation";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -12,28 +12,25 @@ import { FILTERS_CONFIG } from "../model/config";
 import { useOrganisationFilterParams } from "../model/use-organisation-filter-params";
 import { FilterSelect } from "./filter-select";
 import { useOrganisationFilterHandlers } from "./use-organisation-filter-handlers";
+import { useOrganisationFilterOptions } from "./use-organisation-filter-options";
 
 type OrganisationFiltersProps = {
   filters: OrganisationFiltersType;
 };
 
 export const OrganisationFilters = ({ filters }: OrganisationFiltersProps) => {
-  const { activity, building, searchType } = FILTERS_CONFIG.selects;
-  const { resetFilters, setActivity, setBuilding, setMode, setSearch, values } =
-    useOrganisationFilterParams({ filters });
-  const {
-    handleActivityChange,
-    handleBuildingChange,
-    handleModeChange,
-    handleResetFilters,
-    scheduleSearch,
-  } = useOrganisationFilterHandlers({
-    resetFilters,
-    setActivity,
-    setBuilding,
-    setMode,
-    setSearch,
-  });
+  const { activity, building } = FILTERS_CONFIG.selects;
+  const { activityOptions, buildingOptions } = useOrganisationFilterOptions();
+  const { resetFilters, setActivity, setBuilding, setSearch, values } = useOrganisationFilterParams(
+    { filters },
+  );
+  const { handleActivityChange, handleBuildingChange, handleResetFilters, scheduleSearch } =
+    useOrganisationFilterHandlers({
+      resetFilters,
+      setActivity,
+      setBuilding,
+      setSearch,
+    });
 
   return (
     <Card className="flex w-full flex-col gap-4 p-4">
@@ -50,29 +47,27 @@ export const OrganisationFilters = ({ filters }: OrganisationFiltersProps) => {
         <Input
           defaultValue={values.search}
           id="organisation-filter-search"
-          key={`${values.mode}-${values.search}`}
+          key={values.search}
           onChange={(event) => scheduleSearch(event.target.value)}
           placeholder={values.searchPlaceholder}
         />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <FilterSelect
-          {...searchType}
-          id="organisation-filter-mode"
-          onValueChange={handleModeChange}
-          value={values.mode}
-        />
-        <FilterSelect
-          {...activity}
+          label={activity.label}
           id="organisation-filter-activity"
           onValueChange={handleActivityChange}
+          options={activityOptions}
+          placeholder={activity.placeholder}
           value={values.activity}
         />
         <FilterSelect
-          {...building}
+          label={building.label}
           id="organisation-filter-building"
           onValueChange={handleBuildingChange}
+          options={buildingOptions}
+          placeholder={building.placeholder}
           value={values.building}
         />
       </div>

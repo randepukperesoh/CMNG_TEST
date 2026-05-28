@@ -1,5 +1,7 @@
 import type { OrganisationFilters } from "../model/filters";
+import { getOrganisationReferences } from "../model/references";
 import {
+  getBuildingsAndOrganisations,
   getOrganisationsById,
   getOrganisationsByActivityId,
   getOrganisationsByArea,
@@ -30,4 +32,13 @@ export async function getOrganisations(filters: OrganisationFilters) {
   }
 
   return getOrganisationsByArea();
+}
+
+export async function getOrganisationReferencesData() {
+  const data = await getBuildingsAndOrganisations();
+
+  return getOrganisationReferences({
+    buildings: data.buildings,
+    organisations: data.organizations,
+  });
 }

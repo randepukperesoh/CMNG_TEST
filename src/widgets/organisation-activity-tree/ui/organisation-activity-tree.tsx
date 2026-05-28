@@ -1,8 +1,10 @@
-import { GitBranch, Tags } from "lucide-react";
+import { GitBranch } from "lucide-react";
 
+import { getActivityTree } from "@/entities/organisation";
 import type { Organisation } from "@/entities/organisation/model/types";
-import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent } from "@/shared/ui/card";
+
+import { ActivityTreeItem } from "./activity-tree-item";
 
 const ACTIVITY_TREE_LABELS = {
   empty: "Виды деятельности не указаны",
@@ -14,7 +16,9 @@ type OrganisationActivityTreeProps = {
 };
 
 export function OrganisationActivityTree({ organisation }: OrganisationActivityTreeProps) {
-  if (organisation.activities.length === 0) {
+  const activityTree = getActivityTree(organisation.activities);
+
+  if (activityTree.length === 0) {
     return (
       <Card>
         <CardContent className="text-muted-foreground py-8 text-center text-sm">
@@ -38,17 +42,9 @@ export function OrganisationActivityTree({ organisation }: OrganisationActivityT
             </div>
           </div>
 
-          <ul className="border-border ml-4 grid gap-3 border-l pl-5">
-            {organisation.activities.map((activity) => (
-              <li className="relative" key={activity.id}>
-                <span className="bg-border absolute top-4 -left-5 h-px w-4" />
-                <div className="flex items-center gap-3">
-                  <span className="bg-secondary text-secondary-foreground flex size-8 items-center justify-center rounded-md">
-                    <Tags aria-hidden="true" className="size-4" />
-                  </span>
-                  <Badge variant="secondary">{activity.name}</Badge>
-                </div>
-              </li>
+          <ul className="grid gap-3">
+            {activityTree.map((activity) => (
+              <ActivityTreeItem activity={activity} key={activity.id} />
             ))}
           </ul>
         </div>

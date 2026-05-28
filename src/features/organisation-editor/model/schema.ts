@@ -5,6 +5,7 @@ import { ORGANISATION_EDITOR_VALIDATION_COPY } from "./config";
 const activitySchema = z.object({
   id: z.number().finite(),
   name: z.string(),
+  parent_id: z.number().finite().nullable().optional(),
 });
 
 const buildingSchema = z.object({

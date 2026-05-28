@@ -76,3 +76,10 @@ export async function getOrganisationsByArea() {
 
   return data.organizations;
 }
+
+export function getBuildingsAndOrganisations() {
+  return apiRequest<BuildingsAndOrganisationsResponse>({
+    method: "GET",
+    url: ORGANISATION_API_PATHS.areaSearch,
+  });
+}

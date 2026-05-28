@@ -1,4 +1,5 @@
 import { Label } from "@/shared/ui/label";
+import { cn } from "@/shared/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 
 import type { FilterOption } from "../model/config";
@@ -11,6 +12,12 @@ type FilterSelectProps = {
   placeholder: string;
   value: string;
 };
+
+const OPTION_LEVEL_PADDING = {
+  1: "pl-2",
+  2: "pl-6",
+  3: "pl-10",
+} as const;
 
 export const FilterSelect = ({
   id,
@@ -29,7 +36,11 @@ export const FilterSelect = ({
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
+            <SelectItem
+              className={cn(OPTION_LEVEL_PADDING[getOptionLevel(option.level)])}
+              key={option.value}
+              value={option.value}
+            >
               {option.label}
             </SelectItem>
           ))}
@@ -38,3 +49,11 @@ export const FilterSelect = ({
     </div>
   );
 };
+
+function getOptionLevel(level: number | undefined): keyof typeof OPTION_LEVEL_PADDING {
+  if (level === 2 || level === 3) {
+    return level;
+  }
+
+  return 1;
+}

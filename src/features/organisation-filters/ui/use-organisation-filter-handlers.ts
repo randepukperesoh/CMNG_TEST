@@ -8,7 +8,6 @@ type UseOrganisationFilterHandlersArgs = {
   resetFilters: () => void;
   setActivity: (value: string) => void;
   setBuilding: (value: string) => void;
-  setMode: (value: string) => void;
   setSearch: (value: string) => void;
 };
 
@@ -16,7 +15,6 @@ export function useOrganisationFilterHandlers({
   resetFilters,
   setActivity,
   setBuilding,
-  setMode,
   setSearch,
 }: UseOrganisationFilterHandlersArgs) {
   const searchTimeoutRef = useRef<number | null>(null);
@@ -48,11 +46,6 @@ export function useOrganisationFilterHandlers({
     resetFilters();
   };
 
-  const handleModeChange = (value: string) => {
-    cancelPendingSearch();
-    setMode(value);
-  };
-
   const handleActivityChange = (value: string) => {
     cancelPendingSearch();
     setActivity(value);
@@ -66,7 +59,6 @@ export function useOrganisationFilterHandlers({
   return {
     handleActivityChange,
     handleBuildingChange,
-    handleModeChange,
     handleResetFilters,
     scheduleSearch,
   };

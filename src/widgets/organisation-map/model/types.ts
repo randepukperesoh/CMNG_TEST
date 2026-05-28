@@ -1,7 +1,10 @@
 export type OrganisationMapMarker = {
   address?: string;
   id: number;
-  name: string;
+  organisations: {
+    id: number;
+    name: string;
+  }[];
   position: [number, number];
 };
 

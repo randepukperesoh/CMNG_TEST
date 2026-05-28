@@ -1,6 +1,7 @@
 export type Activity = {
   id: number;
   name: string;
+  parent_id?: number | null | undefined;
 };
 
 export type Building = {

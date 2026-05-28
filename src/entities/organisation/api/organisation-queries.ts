@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { getOrganisationById } from "./index.helpers";
-import { getOrganisations } from "./organisation-api";
+import { getOrganisationReferencesData, getOrganisations } from "./organisation-api";
 import { type OrganisationFilters } from "../model/filters";
 
 export const organisationQueries = {
@@ -18,7 +18,7 @@ export const organisationQueries = {
     }),
   references: () =>
     queryOptions({
-      queryFn: () => getOrganisations({}),
+      queryFn: getOrganisationReferencesData,
       queryKey: [...organisationQueries.all, "references"] as const,
     }),
 };

@@ -1,36 +1,43 @@
+import {
+  flattenActivityTree,
+  getActivityTree,
+  getOrganisationReferences,
+  type OrganisationReferences,
+} from "@/entities/organisation";
 import type { Activity, Building, Organisation } from "@/entities/organisation/model/types";
 
 export type EditorOption = {
   label: string;
+  level?: number;
   value: string;
 };
 
-export type OrganisationEditorReferences = {
-  activities: Activity[];
-  buildings: Building[];
-};
+export type OrganisationEditorReferences = OrganisationReferences;
 
 export type SelectedOrganisationEditorReferences = {
   activities: Activity[];
   building?: Building | undefined;
 };
 
-const EMPTY_REFERENCES: OrganisationEditorReferences = {
-  activities: [],
-  buildings: [],
-};
-
 export function getOrganisationEditorReferences({
+  references,
   organisations,
   organisation,
 }: {
+  references?: OrganisationReferences | undefined;
   organisations: readonly Organisation[];
   organisation?: Organisation | undefined;
 }): OrganisationEditorReferences {
-  return getReferencesFromOrganisations([
-    ...(organisation ? [organisation] : []),
-    ...organisations,
-  ]);
+  const organisationReferences = getOrganisationReferences({ organisation, organisations });
+
+  if (!references) {
+    return organisationReferences;
+  }
+
+  return {
+    activities: getUniqueById([...references.activities, ...organisationReferences.activities]),
+    buildings: getUniqueById([...references.buildings, ...organisationReferences.buildings]),
+  };
 }
 
 export function getBuildingOptions(references: OrganisationEditorReferences): EditorOption[] {
@@ -41,8 +48,9 @@ export function getBuildingOptions(references: OrganisationEditorReferences): Ed
 }
 
 export function getActivityOptions(references: OrganisationEditorReferences): EditorOption[] {
-  return references.activities.map((activity) => ({
+  return flattenActivityTree(getActivityTree(references.activities)).map(({ activity, level }) => ({
     label: activity.name,
+    level,
     value: String(activity.id),
   }));
 }
@@ -67,46 +75,6 @@ export function getSelectedOrganisationEditorReferences({
   };
 }
 
-function getReferencesFromOrganisations(
-  organisations: readonly Organisation[],
-): OrganisationEditorReferences {
-  if (organisations.length === 0) {
-    return EMPTY_REFERENCES;
-  }
-
-  return organisations.reduce<OrganisationEditorReferences>(
-    (references, organisation) => ({
-      activities: addUniqueActivities(references.activities, organisation.activities),
-      buildings: organisation.building
-        ? addUniqueBuildings(references.buildings, [organisation.building])
-        : references.buildings,
-    }),
-    EMPTY_REFERENCES,
-  );
-}
-
-function addUniqueActivities(current: Activity[], next: readonly Activity[]) {
-  const activitiesById = new Map(current.map((activity) => [activity.id, activity]));
-
-  for (const activity of next) {
-    activitiesById.set(activity.id, activity);
-  }
-
-  return [...activitiesById.values()];
-}
-
-function addUniqueBuildings(current: Building[], next: readonly Building[]) {
-  const buildingsById = new Map(current.map((building) => [building.id, building]));
-
-  for (const building of next) {
-    if (isValidBuilding(building)) {
-      buildingsById.set(building.id, building);
-    }
-  }
-
-  return [...buildingsById.values()];
-}
-
-function isValidBuilding(building: Building) {
-  return Number.isFinite(building.latitude) && Number.isFinite(building.longitude);
+function getUniqueById<TItem extends { id: number }>(items: TItem[]) {
+  return [...new Map(items.map((item) => [item.id, item])).values()];
 }

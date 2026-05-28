@@ -6,12 +6,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type OrganisationFiltersType } from "@/entities/organisation";
 
 import {
-  activateMode,
   applyActivityFilter,
   applyBuildingFilter,
   applySearchFilter,
   clearAllFilters,
-  getFilterModeValue,
   getOrganisationFilterValues,
   getUpdatedFiltersUrl,
 } from "./index.helpers";
@@ -50,18 +48,11 @@ export function useOrganisationFilterParams({ filters }: UseOrganisationFilterPa
     [filters, searchParamsString],
   );
 
-  const setMode = useCallback(
-    (value: string) => {
-      updateParams((params) => activateMode(params, getFilterModeValue(value)));
-    },
-    [updateParams],
-  );
-
   const setSearch = useCallback(
     (value: string) => {
-      updateParams((params) => applySearchFilter(params, value, values.mode));
+      updateParams((params) => applySearchFilter(params, value));
     },
-    [updateParams, values.mode],
+    [updateParams],
   );
 
   const setActivity = useCallback(
@@ -86,7 +77,6 @@ export function useOrganisationFilterParams({ filters }: UseOrganisationFilterPa
     resetFilters,
     setActivity,
     setBuilding,
-    setMode,
     setSearch,
     values,
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import { useQuery } from "@tanstack/react-query";
@@ -51,9 +52,23 @@ export const OrganisationMapClient = ({ filters }: OrganisationMapClientProps) =
         {visibleMarkers.map((marker) => (
           <Marker icon={markerIcon} key={marker.id} position={marker.position}>
             <Popup>
-              <div className="grid gap-1">
-                <strong>{marker.name}</strong>
-                {marker.address ? <span>{marker.address}</span> : null}
+              <div className="grid min-w-48 gap-2">
+                {marker.address ? <strong>{marker.address}</strong> : null}
+                <span className="text-muted-foreground text-xs">
+                  {getOrganisationsCountLabel(marker.organisations.length)}
+                </span>
+                <ul className="grid gap-1">
+                  {marker.organisations.map((organisation) => (
+                    <li key={organisation.id}>
+                      <Link
+                        className="text-primary text-sm hover:underline"
+                        href={`/organisations/${organisation.id}`}
+                      >
+                        {organisation.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </Popup>
           </Marker>
@@ -70,3 +85,7 @@ export const OrganisationMapClient = ({ filters }: OrganisationMapClientProps) =
     </div>
   );
 };
+
+function getOrganisationsCountLabel(count: number) {
+  return `Организаций в здании: ${count}`;
+}
