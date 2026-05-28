@@ -1,6 +1,11 @@
 # dependencies
 node_modules/
 .pnpm-store/
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
 
 # next
 .next/
@@ -12,10 +17,32 @@ dist/
 
 # cache
 tsconfig.tsbuildinfo
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+htmlcov/
 
 # env
 .env
 .env*.local
+backend/app/.env
+
+# secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
 
 # logs
 *.log

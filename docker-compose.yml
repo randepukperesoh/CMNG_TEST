@@ -1,0 +1,76 @@
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_CONFIG__RUN__HOST: ${APP_CONFIG__RUN__HOST}
+      APP_CONFIG__RUN__PORT: ${APP_CONFIG__RUN__PORT}
+      APP_CONFIG__DB__URL: ${APP_CONFIG__DB__URL}
+      APP_CONFIG__DB__ECHO: ${APP_CONFIG__DB__ECHO}
+      APP_CONFIG__DB__POOL_SIZE: ${APP_CONFIG__DB__POOL_SIZE}
+      APP_CONFIG__DB__MAX_OVERFLOW: ${APP_CONFIG__DB__MAX_OVERFLOW}
+      APP_CONFIG__API_KEY: ${API_KEY}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_CONFIG__RUN__HOST: ${APP_CONFIG__RUN__HOST}
+      APP_CONFIG__RUN__PORT: ${APP_CONFIG__RUN__PORT}
+      APP_CONFIG__DB__URL: ${APP_CONFIG__DB__URL}
+      APP_CONFIG__DB__ECHO: ${APP_CONFIG__DB__ECHO}
+      APP_CONFIG__DB__POOL_SIZE: ${APP_CONFIG__DB__POOL_SIZE}
+      APP_CONFIG__DB__MAX_OVERFLOW: ${APP_CONFIG__DB__MAX_OVERFLOW}
+      APP_CONFIG__API_KEY: ${API_KEY}
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        API_URL: ${DOCKER_API_URL}
+        API_KEY: ${API_KEY}
+    restart: always
+    environment:
+      API_URL: ${DOCKER_API_URL}
+      API_KEY: ${API_KEY}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
