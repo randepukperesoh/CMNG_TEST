@@ -1,0 +1,15 @@
+.git
+.husky
+.next
+.pnpm-store
+.vscode
+node_modules
+
+.env
+.env.*
+!.env.example
+
+*.log
+*.tsbuildinfo
+debug.log
+README.md
